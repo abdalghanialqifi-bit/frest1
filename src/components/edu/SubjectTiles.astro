@@ -1,0 +1,34 @@
+---
+import type { Topic } from '../../data/types';
+import { topicHref } from '../../data/topics';
+interface Props { topics: Topic[]; counts?: Record<string, number> }
+const { topics } = Astro.props;
+const flipIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4l2-2"/><path d="M20 20v-5h-5"/></svg>';
+const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const n = (i: number) => String(i + 1).padStart(2, '0');
+---
+<div class="tiles" role="list" aria-label="Specializations">
+  {topics.map((t, i) => (
+    <div class="tile flip" role="listitem" data-accent={t.accent} data-flip>
+      <div class="flip-inner">
+        <button type="button" class="flip-face front" data-flip-open aria-expanded="false" aria-label={`${t.title}: flip to read a short introduction`}>
+          <span class="sheen" aria-hidden="true"></span>
+          <span class="flip-top">
+            <span class="flip-chip">{n(i)} — {t.monogram}</span>
+            <span class="flip-ico" aria-hidden="true" set:html={flipIcon} />
+          </span>
+          <span class="tile-name">{t.title}</span>
+        </button>
+        <div class="flip-face back" inert>
+          <span class="sheen" aria-hidden="true"></span>
+          <div class="flip-top">
+            <span class="flip-chip">{n(i)} — {t.short}</span>
+            <button type="button" class="flip-ico flip-close" data-flip-close aria-label="Flip back" set:html={flipIcon} />
+          </div>
+          <p class="flip-intro">{t.intro ?? t.description}</p>
+          <a class="flip-open" href={topicHref(t)}>Open section <span aria-hidden="true" set:html={arrow} /></a>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
